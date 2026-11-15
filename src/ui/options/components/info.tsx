@@ -1,3 +1,4 @@
+import { TAnchor, TPopupAnchor } from '@/ui/components/util';
 import {
 	currentChangelog,
 	t,
@@ -15,18 +16,24 @@ export default function InfoComponent() {
 		<>
 			<h1>{t('optionsAbout')}</h1>
 			<p>{t('aboutExtensionDesc')}</p>
-			<p
-				innerHTML={t('aboutChangelog', [
-					currentChangelog(),
-					RELEASES_URL,
-				])}
-			></p>
+			<TPopupAnchor
+				messageName="aboutChangelog"
+				substitutions={[currentChangelog(), RELEASES_URL]}
+			/>
 			<h2>{t('versionTitle')}</h2>
-			<p innerHTML={t('versionText', getExtensionVersion())}></p>
+			<p>{t('versionText', getExtensionVersion())}</p>
 			<h2>{t('contributorsTitle')}</h2>
-			<p innerHTML={t('contributorsText', CONTRIBUTORS_URL)}></p>
+			<TAnchor
+				messageName="contributorsText"
+				substitutions={CONTRIBUTORS_URL}
+				target="_blank"
+			/>
 			// #v-ifdef !VITE_SAFARI
-			<p innerHTML={t('contributorsContribute', CONTRIBUTING_URL)}></p>
+			<TAnchor
+				messageName="contributorsContribute"
+				substitutions={CONTRIBUTING_URL}
+				target="_blank"
+			/>
 			// #v-endif
 		</>
 	);

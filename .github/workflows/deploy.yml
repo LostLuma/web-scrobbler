@@ -10,10 +10,10 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout the repository
-        uses: actions/checkout@v6
+        uses: actions/checkout@v7
 
       - name: Setup Node.js
-        uses: actions/setup-node@v6
+        uses: actions/setup-node@v7
         with:
           node-version-file: '.nvmrc'
           cache: 'npm'
@@ -44,10 +44,10 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout the repository
-        uses: actions/checkout@v6
+        uses: actions/checkout@v7
 
       - name: Setup Node.js
-        uses: actions/setup-node@v6
+        uses: actions/setup-node@v7
         with:
           node-version-file: '.nvmrc'
           cache: 'npm'
@@ -65,7 +65,7 @@ jobs:
           gh release upload ${{ github.event.release.tag_name }} web-scrobbler-firefox.zip --clobber
 
       - name: Publish the extension for Firefox
-        uses: inverse/firefox-addon@v0.0.7-alpha
+        uses: inverse/firefox-addon@v0.0.9-alpha
         with:
           api_key: ${{ secrets.AMO_ISSUER }}
           api_secret: ${{ secrets.AMO_SECRET }}
@@ -73,28 +73,37 @@ jobs:
           xpi_path: web-scrobbler-firefox.zip
           src_path: web-scrobbler-src.zip
           approval_notes: |
-            # Version ${{ github.event.release.tag_name }} upload
+            # Version ${{ github.event.release.tag_name }} release upload
 
+            These notes are used to help with the review process to aid with building the extension from source.
 
-            ## Build from source on arm hardware
+            Make sure you use the correct version of node (see `.nvmrc`). Tools such as `nvm`, or `mise` can be used to easily manage node versions.
 
-            This addon depends on pngquant which is required to build from source on arm hardware.
+            ## Building the extension
 
-            For this to work you should additionally install build-essential, pkg-config, libimagequant-dev packages on your system.
+            After this install node dependencies and build the extension:
 
             ```bash
-            sudo apt install build-essential pkg-config libimagequant-dev
+            npm ci
+            npm run dist firefox
             ```
+
+            If `npm ci` fails while building `sharp` from source, your system has `libvips` installed. Re-run with `SHARP_IGNORE_GLOBAL_LIBVIPS=1 npm ci` to use the bundled prebuilt binaries instead.
+
+            Once complete you will find a `web-scrobbler-firefox.zip` file containing the built extension in the root of the repository.
+
+            Alternatively, load the unpacked extension located in the `build/firefox` directory.
+          release_notes: ${{ github.event.release.body }}
 
   deploy-edge:
     name: Deploy Edge extension
     runs-on: ubuntu-latest
     steps:
       - name: Checkout the repository
-        uses: actions/checkout@v6
+        uses: actions/checkout@v7
 
       - name: Setup Node.js
-        uses: actions/setup-node@v6
+        uses: actions/setup-node@v7
         with:
           node-version-file: '.nvmrc'
           cache: 'npm'
@@ -109,11 +118,32 @@ jobs:
         run: echo "PACKAGE_VERSION=$(jq .version package.json -r)" >> $GITHUB_ENV
 
       - name: Publish the extension for Edge
-        uses: web-scrobbler/edge-addon@v2.0.4
+        uses: web-scrobbler/edge-addon@v2.0.5
         with:
           product_id: ${{ secrets.EDGE_PRODUCT_ID }}
           client_id: ${{ secrets.EDGE_CLIENT_ID }}
           api_key: ${{ secrets.EDGE_API_KEY }}
           zip: web-scrobbler-chrome.zip # Compatible with Chrome
-          notes: 'Version ${{ env.PACKAGE_VERSION }} upload'
+          notes: |
+            # Web Scrobbler Version ${{ env.PACKAGE_VERSION }}
+
+            Web Scrobbler is an open-source browser extension that helps users automatically track their music listening history (scrobbling) across hundreds of websites and sync it with services like Last.fm, ListenBrainz, and Maloja.
+
+            ## Testing
+
+            To test the extension, please follow these steps:
+
+            1. **Installation:** Load the extension into the browser.
+            2. **Setup:**
+               - Click the extension icon and go to **Settings** -> **Accounts**.
+               - Authenticate with a **Last.fm** account (free to create).
+            3. **Testing:**
+               - Navigate to a supported music service (e.g., https://www.youtube.com or https://bandcamp.com).
+               - Play a track.
+               - The extension icon should change to indicate it's active.
+               - Verify that the track appears as "Scrobbling now" on your Last.fm profile.
+
+            ## More Information
+
+            Check our website for a list of all supported platforms and more information about the extension: https://webscrobbler.com
           debug: true

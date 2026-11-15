@@ -1,6 +1,6 @@
 import type { ConnectorMeta } from '@/core/connectors';
 import * as Options from '@/core/storage/options';
-import type { DebugLogType } from '@/util/util';
+import type { DebugLogType } from '@/core/util/debug';
 import {
 	areAllResults,
 	parseScrobblePercent,
@@ -737,7 +737,9 @@ export default class Controller {
 
 		const isSongChanged = this.isSongChanged(newState);
 
-		if (isSongChanged || this.isReplayingSong) {
+		if (Util.isArtistTrackEmpty(newState)) {
+			this.reset();
+		} else if (isSongChanged || this.isReplayingSong) {
 			if (newState.isPlaying) {
 				this.processNewState(newState);
 			} else {
